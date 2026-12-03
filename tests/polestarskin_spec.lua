@@ -206,9 +206,30 @@ describe("the tab styles", function()
         return client, selected, client:Paint("tab")
     end
 
-    it("mark the selected tab by Polestar's bar by default, every border in ElvUI's colour", function()
+    it("fill the selected tab with the value colour on ElvUI's gloss texture by default", function()
         local client, selected, resting = tabs()
-        assert.are.equal("bar", client:Db().tabStyle)
+        local m = client.E.media
+        assert.are.equal("gloss", client:Db().tabStyle)
+        for _, tab in ipairs({ selected, resting }) do
+            assert.are.equal(m.glossTex, tab.psStore.backdrop.backdrop.bgFile)
+            assert.are.same(rgba(m.bordercolor), tab.psStore.backdrop.borderColor)
+            assert.is_false(tab.psSkin.bar:IsShown())
+        end
+        -- As Eltruism has ElvUI's own tabs: the value colour at the faded backdrop's alpha.
+        assert.are.same(rgba(m.rgbvaluecolor, m.backdropfadecolor.a), selected.psStore.backdrop.backdropColor)
+        assert.are.same(rgba(m.backdropcolor), resting.psStore.backdrop.backdropColor)
+        selected:Fire("OnEnter")
+        assert.are.same(rgba(m.rgbvaluecolor), selected.psStore.backdrop.borderColor)
+    end)
+
+    it("keep the plain backdrop on the other tab styles", function()
+        local client = tabs("bar")
+        local _, selected = tabs("outline")
+        assert.are.equal(client.E.media.blankTex, selected.psStore.backdrop.backdrop.bgFile)
+    end)
+
+    it("mark the selected tab by Polestar's bar in the bar style, every border in ElvUI's colour", function()
+        local client, selected, resting = tabs("bar")
         local border = rgba(client.E.media.bordercolor)
         assert.are.same(border, selected.psStore.backdrop.borderColor)
         assert.is_true(selected.psSkin.bar:IsShown())
@@ -256,7 +277,7 @@ describe("the tab styles", function()
 
     it("are offered on the options page, each with a name", function()
         local values = NewClient():Option("tabStyle").values
-        for _, style in ipairs({ "bar", "outline", "text", "plain" }) do
+        for _, style in ipairs({ "gloss", "bar", "outline", "text", "plain" }) do
             assert.is_string(values[style], style)
         end
     end)

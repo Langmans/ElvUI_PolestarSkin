@@ -210,16 +210,19 @@ function NewClient(opts)
         bordercolor = { r = 0, g = 0, b = 0 },
         rgbvaluecolor = { r = 0.09, g = 0.52, b = 0.82 },
         blankTex = "Interface\\ElvUI\\Blank",
+        -- The statusbar texture of ElvUI's Gloss Texture setting, which its Ace3 tabs are drawn on.
+        glossTex = "Interface\\SharedMedia\\Gradient",
     }
     E.Options = not opts.noOptions and { args = {} } or nil
     client.E = E
 
-    ---Toolkit.lua's SetTemplate: ElvUI's blank backdrop, its colours (the faded one for
+    ---Toolkit.lua's SetTemplate: ElvUI's blank backdrop (its gloss texture with glossTex), its colours (the faded one for
     ---"Transparent", the frame's customBackdropAlpha over the alpha), the border colour, and the
     ---frame registered for ElvUI's colour updates.
-    function E:SetTemplate(frame, template)
+    function E:SetTemplate(frame, template, glossTex)
         frame.template = template or "Default"
-        frame:SetBackdrop({ edgeFile = self.media.blankTex, bgFile = self.media.blankTex, edgeSize = 1 })
+        local bgFile = glossTex and self.media.glossTex or self.media.blankTex
+        frame:SetBackdrop({ edgeFile = self.media.blankTex, bgFile = bgFile, edgeSize = 1 })
         local c = template == "Transparent" and self.media.backdropfadecolor or self.media.backdropcolor
         local a = frame.customBackdropAlpha or (template == "Transparent" and c.a) or 1
         frame:SetBackdropColor(c.r, c.g, c.b, a)

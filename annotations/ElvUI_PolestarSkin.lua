@@ -63,6 +63,7 @@ ElvUI = nil
 ---@field CreateShadow fun(self: Frame, size: number?)
 ---@field shadow? Frame the shadow CreateShadow made
 ---@field customBackdropAlpha? number the alpha SetTemplate gives the backdrop over the template's
+---@field SetBackdropColor fun(self: Frame, r: number, g: number, b: number, a: number?) BackdropTemplateMixin's, which SetTemplate mixes in
 
 ---Polestar's paint kit (Theme.SkinKit): what the painters use of it.
 ---@class PolestarSkinKit
@@ -132,7 +133,7 @@ WindTools = nil
 ---The addon's private namespace, shared by its files.
 ---@class ElvUIPolestarSkinNamespace
 ---@field NAME string
----@field tabStyles {bar: string, outline: string, text: string, plain: string}
+---@field tabStyles {gloss: string, bar: string, outline: string, text: string, plain: string}
 ---@field db fun(): ElvUIPolestarSkinSettings
 ---@field Update fun()
 ---@field InsertOptions fun()

@@ -129,8 +129,23 @@ for kind, template in pairs(templates) do
     paint[kind] = painter(kind, template)
 end
 local paintTabBox = paint.tab
----A tab in the chosen style: Polestar's accent bar marks the selected one except in the text
----style, where only its brighter text does; the plain style has no box.
+-- The tab styles in which Polestar's accent bar does not mark the selected tab.
+local noBar = { [ns.tabStyles.gloss] = true, [ns.tabStyles.text] = true }
+
+---A tab on ElvUI's gloss texture, the selected one filled with the value colour at the faded
+---backdrop's alpha, as Eltruism colours ElvUI's own (Ace3) tabs.
+---@param frame table
+---@param backdrop Frame
+local function gloss(frame, backdrop)
+    backdrop:SetTemplate("Default", true)
+    border(backdrop, false)
+    if not frame.psSelected then return end
+    local c = E.media.rgbvaluecolor
+    backdrop:SetBackdropColor(c.r, c.g, c.b, E.media.backdropfadecolor.a)
+end
+
+---A tab in the chosen style: Polestar's accent bar marks the selected one except in the gloss and
+---text styles; the plain style has no box.
 ---@param frame table
 ---@param base fun(frame: table)
 ---@param kit PolestarSkinKit
@@ -140,8 +155,10 @@ paint.tab = function(frame, base, kit)
     -- Polestar's accent bar (House.lua's tab painter), a texture on the tab.
     local skin = frame.psSkin ---@type {bar: Texture?}?
     local bar = skin and skin.bar
-    if bar and style == ns.tabStyles.text then bar:Hide() end
-    if style == ns.tabStyles.plain then backdrops[frame]:Hide() end
+    if bar and noBar[style] then bar:Hide() end
+    local backdrop = backdrops[frame]
+    if style == ns.tabStyles.gloss then gloss(frame, backdrop) end
+    if style == ns.tabStyles.plain then backdrop:Hide() end
 end
 ---The close button: Polestar's glyph without its fill, as ElvUI's close buttons have no backdrop.
 ---@param frame table
