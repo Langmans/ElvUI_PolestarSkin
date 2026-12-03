@@ -184,19 +184,81 @@ describe("the painters", function()
         assert.are.same(rgba(client.E.media.bordercolor), backdrop.borderColor)
     end)
 
-    it("keep a focused field and a selected tab in the value colour, the pointer gone", function()
+    it("keep a focused field in the value colour, the pointer gone", function()
         local client = NewClient()
-        local value = rgba(client.E.media.rgbvaluecolor)
         local field = client.Frame("EditBox", UIParent)
         field.psFocused = true
         client:Paint("editbox", field)
-        assert.are.same(value, field.psStore.backdrop.borderColor)
-        local tab = client.Frame("Button", UIParent)
-        tab.psSelected = true
-        client:Paint("tab", tab)
-        tab:Fire("OnEnter")
-        tab:Fire("OnLeave")
-        assert.are.same(value, tab.psStore.backdrop.borderColor)
+        field:Fire("OnEnter")
+        field:Fire("OnLeave")
+        assert.are.same(rgba(client.E.media.rgbvaluecolor), field.psStore.backdrop.borderColor)
+    end)
+end)
+
+describe("the tab styles", function()
+    ---A selected and a resting tab painted in a style.
+    ---@param style string?
+    local function tabs(style)
+        local client = NewClient({ db = style and { tabStyle = style } or nil })
+        local selected = client.Frame("Button", UIParent)
+        selected.psSelected = true
+        client:Paint("tab", selected)
+        return client, selected, client:Paint("tab")
+    end
+
+    it("mark the selected tab by Polestar's bar by default, every border in ElvUI's colour", function()
+        local client, selected, resting = tabs()
+        assert.are.equal("bar", client:Db().tabStyle)
+        local border = rgba(client.E.media.bordercolor)
+        assert.are.same(border, selected.psStore.backdrop.borderColor)
+        assert.is_true(selected.psSkin.bar:IsShown())
+        assert.is_false(resting.psSkin.bar:IsShown())
+        -- Under the pointer it lights, and goes back to the border colour after.
+        selected:Fire("OnEnter")
+        assert.are.same(rgba(client.E.media.rgbvaluecolor), selected.psStore.backdrop.borderColor)
+        selected:Fire("OnLeave")
+        assert.are.same(border, selected.psStore.backdrop.borderColor)
+    end)
+
+    it("outline the selected tab in the value colour in the outline style", function()
+        local client, selected, resting = tabs("outline")
+        local value = rgba(client.E.media.rgbvaluecolor)
+        selected:Fire("OnEnter")
+        selected:Fire("OnLeave")
+        assert.are.same(value, selected.psStore.backdrop.borderColor)
+        assert.are.same(rgba(client.E.media.bordercolor), resting.psStore.backdrop.borderColor)
+    end)
+
+    it("leave only the text to mark the selected tab in ElvUI's text style", function()
+        local client, selected = tabs("text")
+        assert.are.same(rgba(client.E.media.bordercolor), selected.psStore.backdrop.borderColor)
+        assert.is_false(selected.psSkin.bar:IsShown())
+        assert.is_true(selected.psStore.backdrop:IsShown())
+    end)
+
+    it("draw no box in the plain style, Polestar's bar kept, no light under the pointer", function()
+        local client, selected = tabs("plain")
+        local backdrop = selected.psStore.backdrop
+        assert.is_false(backdrop:IsShown())
+        assert.is_true(selected.psSkin.bar:IsShown())
+        selected:Fire("OnEnter")
+        assert.are.same(rgba(client.E.media.bordercolor), backdrop.borderColor)
+    end)
+
+    it("change at the next paint after the option, with a box again when it leaves plain", function()
+        local client, selected = tabs("plain")
+        client:Set("tabStyle", "outline")
+        assert.are.equal(1, client.refreshes)
+        client:Paint("tab", selected)
+        assert.is_true(selected.psStore.backdrop:IsShown())
+        assert.are.same(rgba(client.E.media.rgbvaluecolor), selected.psStore.backdrop.borderColor)
+    end)
+
+    it("are offered on the options page, each with a name", function()
+        local values = NewClient():Option("tabStyle").values
+        for _, style in ipairs({ "bar", "outline", "text", "plain" }) do
+            assert.is_string(values[style], style)
+        end
     end)
 end)
 

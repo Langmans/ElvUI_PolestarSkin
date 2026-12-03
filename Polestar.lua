@@ -49,11 +49,11 @@ local function border(backdrop, lit)
     backdrop:SetBackdropBorderColor(c.r, c.g, c.b, 1)
 end
 
----Whether a frame's state keeps its border lit: a focused field, a selected tab.
+---Whether a frame's state keeps its border lit: a focused field, a selected tab in the outline style.
 ---@param frame table
 ---@return boolean
 local function lit(frame)
-    return frame.psFocused == true or frame.psSelected == true
+    return frame.psFocused == true or (frame.psSelected == true and ns.db().tabStyle == ns.tabStyles.outline)
 end
 
 ---Lights the border under the pointer while the skin's backdrop shows (another skin hid it).
@@ -127,6 +127,21 @@ end
 local paint = {}
 for kind, template in pairs(templates) do
     paint[kind] = painter(kind, template)
+end
+local paintTabBox = paint.tab
+---A tab in the chosen style: Polestar's accent bar marks the selected one except in the text
+---style, where only its brighter text does; the plain style has no box.
+---@param frame table
+---@param base fun(frame: table)
+---@param kit PolestarSkinKit
+paint.tab = function(frame, base, kit)
+    paintTabBox(frame, base, kit)
+    local style = ns.db().tabStyle
+    -- Polestar's accent bar (House.lua's tab painter), a texture on the tab.
+    local skin = frame.psSkin ---@type {bar: Texture?}?
+    local bar = skin and skin.bar
+    if bar and style == ns.tabStyles.text then bar:Hide() end
+    if style == ns.tabStyles.plain then backdrops[frame]:Hide() end
 end
 ---The close button: Polestar's glyph without its fill, as ElvUI's close buttons have no backdrop.
 ---@param frame table

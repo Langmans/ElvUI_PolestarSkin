@@ -153,6 +153,19 @@ function NewClient(opts)
             disabled = disabled,
         }
     end
+    function ACH:Select(selectName, desc, order, values, _, width, get, set, disabled)
+        return {
+            type = "select",
+            name = selectName,
+            desc = desc,
+            order = order,
+            values = values,
+            width = width,
+            get = get,
+            set = set,
+            disabled = disabled,
+        }
+    end
     function ACH:Description(descName, order)
         return { type = "description", name = descName, order = order }
     end
@@ -335,8 +348,15 @@ function NewClient(opts)
         local fn = paint[kind]
         if kind == "window" and frame.psGuide and paint.guide then fn = paint.guide end
         if kind == "window" and frame.psLight and paint.toast then fn = paint.toast end
+        -- Polestar's own paint; a tab's is the accent bar at its foot, shown while it is selected
+        -- (House.lua's tab painter, psSkin.bar).
         local function base(f)
             f.based = kind
+            if kind ~= "tab" then return end
+            f.psSkin = f.psSkin or {}
+            local bar = f.psSkin.bar or Frame("Frame", f)
+            f.psSkin.bar = bar
+            bar.shown = f.psSelected == true
         end
         if fn then
             fn(frame, base, self.Theme.SkinKit)

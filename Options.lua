@@ -6,13 +6,13 @@ local E = ElvUI[1]
 local L = LibStub("AceLocale-3.0"):GetLocale(NAME)
 
 ---@param info string[]
----@return boolean
+---@return boolean|string
 local function get(info)
-    return ns.db()[info[#info]] --[[@as boolean]]
+    return ns.db()[info[#info]] --[[@as boolean|string]]
 end
 
 ---@param info string[]
----@param value boolean
+---@param value boolean|string
 local function set(info, value)
     ns.db()[info[#info]] = value
     ns.Update()
@@ -31,5 +31,10 @@ function ns.InsertOptions()
     page.args.desc = ACH:Description(L.DESC, 1)
     page.args.font = ACH:Toggle(L.font_TITLE, L.font_DESC, 2, nil, nil, "full")
     page.args.shadow = ACH:Toggle(L.shadow_TITLE, L.shadow_DESC, 3, nil, nil, "full", nil, nil, noShadow)
+    local styles = {}
+    for key in pairs(ns.tabStyles) do
+        styles[key] = L["tabStyle_" .. key]
+    end
+    page.args.tabStyle = ACH:Select(L.tabStyle_TITLE, L.tabStyle_DESC, 4, styles)
     E.Options.args[NAME] = page
 end

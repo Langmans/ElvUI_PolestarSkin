@@ -9,6 +9,10 @@ An ElvUI plugin that adds an **ElvUI** skin to **Polestar**, for WoW: Forever.
   border colour. Under the pointer, and on a focused field or the selected tab, the border lights
   in ElvUI's value colour, as ElvUI's own buttons do. Polestar's window opacity setting still
   applies.
+- **Tab style of your choice**: the selected tab marked by Polestar's accent bar (default), by a
+  value-colour outline, only by its brighter text (as ElvUI's own tabs), or plain text with the bar
+  and no box. The tabs at the top of Polestar's settings page have no skin kind in Polestar and
+  keep its own look.
 - **ElvUI's colours and font**: ElvUI's backdrop, border and value colours become Polestar's
   palette (the value colour is the accent), and ElvUI's general font its text, followed when you
   change them in ElvUI. Your own accent in Polestar's settings still wins.
@@ -19,8 +23,9 @@ Polestar, Eltruism and WindTools are optional; without Polestar the plugin does 
 
 ## Use
 
-Pick **ElvUI** in Polestar's skin settings. Under `/ec` > **Polestar Skin**: whether Polestar takes
-ElvUI's font, and whether its windows get Eltruism's or WindTools' shadow.
+Pick **ElvUI** in Polestar's skin settings (`/ps` > Look > Theme > Colour > Skin & accent). Under
+`/ec` > **Polestar Skin**: whether Polestar takes ElvUI's font, whether its windows get Eltruism's
+or WindTools' shadow, and the tab style.
 
 ## How it works
 

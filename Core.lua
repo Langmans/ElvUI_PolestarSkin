@@ -7,10 +7,14 @@ local NAME, ns = ... ---@type string, ElvUIPolestarSkinNamespace
 local E, P = ElvUI[1], ElvUI[4]
 
 ns.NAME = NAME
+-- How Polestar's tabs mark the selected one: its accent bar, a value-colour outline, only its
+-- brighter text (as ElvUI's own tabs), or the bar without an ElvUI box.
+ns.tabStyles = { bar = "bar", outline = "outline", text = "text", plain = "plain" }
 
 P[NAME] = {
     shadow = true,
     font = true,
+    tabStyle = ns.tabStyles.bar,
 }
 
 local M = E:NewModule(NAME, "AceHook-3.0")

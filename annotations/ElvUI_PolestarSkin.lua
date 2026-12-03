@@ -50,6 +50,7 @@ ElvUI = nil
 ---ElvUI's LibAceConfigHelper: the option builders the page uses.
 ---@class LibAceConfigHelper
 ---@field Group fun(self: LibAceConfigHelper, name: string, desc: string?, order: number, childGroups: string?, get: function?, set: function?, disabled: function?): {args: table<string, table>}
+---@field Select fun(self: LibAceConfigHelper, name: string, desc: string?, order: number, values: table<string, string>, confirm: boolean?, width: (string|number)?, get: function?, set: function?, disabled: function?): table
 ---@field Toggle fun(self: LibAceConfigHelper, name: string, desc: string?, order: number, tristate: boolean?, confirm: boolean?, width: (string|number)?, get: function?, set: function?, disabled: function?): table
 ---@field Description fun(self: LibAceConfigHelper, name: string, order: number): table
 
@@ -112,6 +113,7 @@ WindTools = nil
 ---@class ElvUIPolestarSkinSettings
 ---@field shadow boolean Eltruism's or WindTools' shadow round Polestar's windows
 ---@field font boolean ElvUI's general font for Polestar's text
+---@field tabStyle string one of ns.tabStyles: how the selected tab is marked
 
 ---Shadow.lua.
 ---@class ElvUIPolestarSkinShadow
@@ -130,6 +132,7 @@ WindTools = nil
 ---The addon's private namespace, shared by its files.
 ---@class ElvUIPolestarSkinNamespace
 ---@field NAME string
+---@field tabStyles {bar: string, outline: string, text: string, plain: string}
 ---@field db fun(): ElvUIPolestarSkinSettings
 ---@field Update fun()
 ---@field InsertOptions fun()
