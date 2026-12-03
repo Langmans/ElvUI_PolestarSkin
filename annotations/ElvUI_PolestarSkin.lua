@@ -1,0 +1,137 @@
+---@meta
+-- Editor-only types: the parts of ElvUI, Polestar, Eltruism and WindTools the plugin touches, as
+-- their own code defines them (ElvUI's General\Core.lua, Toolkit.lua and Skins.lua; Polestar's
+-- Theme\Theme.lua and Theme\SkinApi.lua), and the plugin's own tables. Not in the .toc, not in
+-- releases.
+
+---ElvUI's global: { E, L, V, P, G }; the plugin uses the engine and the profile defaults.
+---@class ElvUIGlobal
+---@field [1] ElvUIEngine
+---@field [4] {general: {font: string, fontStyle: string}, [string]: table} profile defaults (P)
+
+---@type ElvUIGlobal
+ElvUI = nil
+
+---An ElvUI colour: a table with r, g, b and sometimes a.
+---@class ElvUIColor
+---@field r number
+---@field g number
+---@field b number
+---@field a? number
+
+---@class ElvUIMedia
+---@field backdropcolor ElvUIColor
+---@field backdropfadecolor ElvUIColor
+---@field bordercolor ElvUIColor
+---@field rgbvaluecolor ElvUIColor
+
+---@class ElvUIEngine
+---@field media ElvUIMedia
+---@field db table<string, any>|{general: {font: string, fontStyle: string}} the profile; the plugin's settings under its folder name
+---@field public private table<string, any> the private settings
+---@field Libs {ACH: LibAceConfigHelper, LSM: LibSharedMedia}
+---@field Options {args: table<string, table>}
+---@field NewModule fun(self: ElvUIEngine, name: string, ...: string): ElvUIPolestarSkinModule
+---@field RegisterModule fun(self: ElvUIEngine, name: string)
+---@field GetModule fun(self: ElvUIEngine, name: string): any
+---@field UpdateMedia fun(self: ElvUIEngine, mediaType: string?)
+
+---@class ElvUIPolestarSkinModule
+---@field GetName fun(self: ElvUIPolestarSkinModule): string
+---@field SecureHook fun(self: ElvUIPolestarSkinModule, object: table, method: string, handler: string)
+
+---ElvUI's Skins module (Skins.lua): what the plugin uses of it.
+---@class ElvUISkins
+---@field AddCallbackForAddon fun(self: ElvUISkins, addonName: string, name: string, func: fun())
+
+---@class LibElvUIPlugin
+---@field RegisterPlugin fun(self: LibElvUIPlugin, name: string, callback: fun())
+
+---ElvUI's LibAceConfigHelper: the option builders the page uses.
+---@class LibAceConfigHelper
+---@field Group fun(self: LibAceConfigHelper, name: string, desc: string?, order: number, childGroups: string?, get: function?, set: function?, disabled: function?): {args: table<string, table>}
+---@field Toggle fun(self: LibAceConfigHelper, name: string, desc: string?, order: number, tristate: boolean?, confirm: boolean?, width: (string|number)?, get: function?, set: function?, disabled: function?): table
+---@field Description fun(self: LibAceConfigHelper, name: string, order: number): table
+
+---@class LibSharedMedia
+---@field Fetch fun(self: LibSharedMedia, mediaType: string, name: string): string
+
+---ElvUI's Toolkit adds these to every frame.
+---@class Frame
+---@field SetTemplate fun(self: Frame, template: string?, glossTex: string|boolean?, ignoreUpdates: boolean?)
+---@field CreateShadow fun(self: Frame, size: number?)
+---@field shadow? Frame the shadow CreateShadow made
+---@field customBackdropAlpha? number the alpha SetTemplate gives the backdrop over the template's
+
+---Polestar's paint kit (Theme.SkinKit): what the painters use of it.
+---@class PolestarSkinKit
+---@field store fun(frame: table): table a table on the frame for the skin's own pieces, hidden when another skin paints it
+---@field bare fun(frame: table) Polestar's fills, borders and shadow on the frame hidden
+
+---Polestar's theme (Theme\Theme.lua, Theme\SkinApi.lua): what the plugin uses of it.
+---@class PolestarTheme
+---@field API_VERSION number the Skin API's version
+---@field RegisterSkin fun(id: string, spec: table): boolean, string?
+---@field SkinInfo fun(id: string): table?
+---@field Refresh fun() everything painted again, the palette built anew
+---@field GroundAlpha fun(): number the window opacity of Polestar's settings
+---@field SkinKit PolestarSkinKit
+
+---Polestar's global; nil without Polestar, which the plugin only reads once Polestar is loaded.
+---@class PolestarGlobal
+---@field Theme PolestarTheme
+
+---@type PolestarGlobal
+Polestar = nil
+
+---Eltruism's addon object: ShadowColor colours a shadow CreateShadow made.
+---@class EltruismAddon
+---@field ShadowColor fun(self: EltruismAddon, shadow: Frame?)
+
+---@type EltruismAddon?
+ElvUI_EltreumUI = nil
+
+---Eltruism's shadow settings in ElvUI's profile (E.db.ElvUI_EltreumUI.skins.shadow).
+---@class EltruismShadowSettings
+---@field enable boolean
+---@field length number
+
+---WindTools' skin settings in ElvUI's private settings (E.private.WT.skins).
+---@class WindToolsSkinSettings
+---@field enable boolean
+---@field shadow boolean
+
+---WindTools' global: its namespace, [1] the addon with its modules.
+---@class WindToolsGlobal
+---@field [1] {Modules: {Skins: {CreateShadow: fun(self: table, frame: table)}}}
+
+---@type WindToolsGlobal?
+WindTools = nil
+
+---The plugin's settings in ElvUI's profile (E.db[NAME]).
+---@class ElvUIPolestarSkinSettings
+---@field shadow boolean Eltruism's or WindTools' shadow round Polestar's windows
+---@field font boolean ElvUI's general font for Polestar's text
+
+---Shadow.lua.
+---@class ElvUIPolestarSkinShadow
+---@field variants {eltruism: string, windtools: string}
+---@field AddonLoaded fun(): boolean
+---@field Variant fun(): string?
+---@field Update fun(frame: table, wanted: boolean)
+
+---Polestar.lua.
+---@class ElvUIPolestarSkinPolestar
+---@field ID string the skin's id in Polestar
+---@field registered boolean? Polestar took the skin
+---@field Register fun()
+---@field Refresh fun()
+
+---The addon's private namespace, shared by its files.
+---@class ElvUIPolestarSkinNamespace
+---@field NAME string
+---@field db fun(): ElvUIPolestarSkinSettings
+---@field Update fun()
+---@field InsertOptions fun()
+---@field Shadow ElvUIPolestarSkinShadow
+---@field Polestar ElvUIPolestarSkinPolestar

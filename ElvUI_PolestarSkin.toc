@@ -1,0 +1,19 @@
+## Interface: 16001
+## Title: |cff1784d1ElvUI|r Polestar Skin
+## Notes: An ElvUI skin for Polestar: ElvUI's colours, font, borders and backdrops on Polestar's windows, picked in Polestar's own skin list. Eltruism's or WindTools' shadows round its windows.
+## Author: Langmans
+## Version: @project-version@
+## RequiredDeps: ElvUI
+## OptionalDeps: Polestar, ElvUI_EltreumUI, ElvUI_WindTools, WoWUnit
+## X-License: MIT
+## IconTexture: Interface\Icons\INV_Misc_Map_01
+
+Locales\enUS.lua
+Core.lua
+Shadow.lua
+Polestar.lua
+Options.lua
+
+#@debug@
+InGame\Tests.lua
+#@end-debug@

@@ -1,0 +1,279 @@
+-- The plugin on the test client (tests/wow.lua): the skin it registers with Polestar, its
+-- painters and resolver, the shadows of Eltruism and WindTools, and its options page.
+
+---@param c ElvUIColor
+---@return number[]
+local function rgba(c, a)
+    return { c.r, c.g, c.b, a or c.a or 1 }
+end
+
+describe("the plugin", function()
+    it("takes every name the game sees from its folder", function()
+        local client = NewClient({ name = "Tester" })
+        assert.are.equal("Tester", client.plugin)
+        assert.are.equal("Tester", client.registered)
+        assert.is_table(client.Theme.skins.Tester)
+        assert.is_table(client.E.db.Tester)
+        assert.is_table(client:LoadOptions())
+    end)
+
+    it("starts without Polestar and registers nothing", function()
+        local client = NewClient({ polestar = false })
+        assert.is_nil(client.ns.Polestar.registered)
+        client.E:UpdateMedia()
+    end)
+
+    it("leaves a Polestar alone whose Skin API is older than 2", function()
+        local client = NewClient({ polestarApi = 1 })
+        assert.is_nil(client:Skin())
+        client.E:UpdateMedia()
+        assert.are.equal(0, client.refreshes)
+    end)
+
+    it("reports it as an error when Polestar refuses the skin, and asks no repaint after", function()
+        local client = NewClient({ polestarRefuses = "unknown token" })
+        assert.are.same({ "ElvUI_PolestarSkin: Polestar refused the skin: unknown token" }, client.errors)
+        client.E:UpdateMedia()
+        assert.are.equal(0, client.refreshes)
+    end)
+end)
+
+describe("the skin", function()
+    it("is registered with Polestar as ElvUI, on Polestar's own look, without Polestar's shadow", function()
+        local client = NewClient()
+        local skin = client:Skin()
+        assert.are.equal(2, skin.api)
+        assert.are.equal("ElvUI", skin.name)
+        assert.are.equal("ElvUI_PolestarSkin", skin.addon)
+        assert.are.equal("polestar", skin.base)
+        assert.is_false(skin.shadow)
+        assert.is_string(skin.desc)
+    end)
+
+    it("takes its colours from ElvUI's media, as they are when Polestar asks", function()
+        local client = NewClient()
+        local m = client.E.media
+        m.rgbvaluecolor = { r = 1, g = 0.5, b = 0 }
+        local tokens = client:Resolve()
+        assert.are.equal(m.backdropfadecolor, tokens.bg)
+        for _, key in ipairs({ "panel", "panelAlt", "sidebar", "footer" }) do
+            assert.are.equal(m.backdropcolor, tokens[key])
+        end
+        assert.are.equal(m.bordercolor, tokens.border)
+        assert.are.equal(m.bordercolor, tokens.windowBorder)
+        assert.are.equal(m.rgbvaluecolor, tokens.accent)
+    end)
+
+    it("takes ElvUI's general font, or Polestar's own with the font switch off", function()
+        local client = NewClient({ elvuiFont = "Roboto" })
+        local _, font = client:Resolve()
+        assert.are.same({ regular = "Fonts\\SharedMedia\\Roboto.ttf" }, font)
+        client:Set("font", false)
+        _, font = client:Resolve()
+        assert.is_nil(font)
+    end)
+
+    it("has Polestar paint again when ElvUI's media change, not when SharedMedia adds a file", function()
+        local client = NewClient()
+        client.E:UpdateMedia("font")
+        assert.are.equal(0, client.refreshes)
+        client.E:UpdateMedia()
+        assert.are.equal(1, client.refreshes)
+    end)
+end)
+
+describe("the painters", function()
+    it("put a window on ElvUI's transparent backdrop at Polestar's opacity, under the window", function()
+        local client = NewClient()
+        local window = client:Paint("window")
+        assert.are.equal("window", window.based)
+        assert.is_true(window.bared)
+        local backdrop = window.psStore.backdrop
+        assert.are.equal(window, backdrop:GetParent())
+        assert.are.equal(window, backdrop.allPoints)
+        assert.are.equal("Transparent", backdrop.template)
+        assert.are.same(rgba(client.E.media.backdropfadecolor, 0.9), backdrop.backdropColor)
+        assert.are.equal(window:GetFrameLevel() - 1, backdrop:GetFrameLevel())
+        assert.is_false(backdrop.mouse)
+        assert.is_true(backdrop:IsShown())
+    end)
+
+    it("keep a window's own opacity and never go under level 0", function()
+        local client = NewClient()
+        local window = client.Frame("Frame", UIParent)
+        window.psBgAlpha, window.level = 1, 0
+        client:Paint("window", window)
+        local backdrop = window.psStore.backdrop
+        assert.are.equal(1, backdrop.backdropColor[4])
+        assert.are.equal(0, backdrop:GetFrameLevel())
+    end)
+
+    it("give the guide window and the toasts the window's look", function()
+        local client = NewClient()
+        for _, mark in ipairs({ "psGuide", "psLight" }) do
+            local frame = client.Frame("Frame", UIParent)
+            frame[mark] = true
+            client:Paint("window", frame)
+            assert.are.equal("Transparent", frame.psStore.backdrop.template)
+        end
+    end)
+
+    it("leave a bare window without a backdrop", function()
+        local client = NewClient()
+        local window = client:Paint("window")
+        window.psBare = true
+        client:Paint("window", window)
+        assert.is_false(window.psStore.backdrop:IsShown())
+    end)
+
+    it("paint a frame again on the backdrop it had, shown again after another skin hid it", function()
+        local client = NewClient()
+        local panel = client:Paint("panel")
+        local backdrop = panel.psStore.backdrop
+        client:SkinLeaves(panel)
+        client:Paint("panel", panel)
+        assert.are.equal(backdrop, panel.psStore.backdrop)
+        assert.are.equal(1, #panel.children)
+        assert.is_true(backdrop:IsShown())
+    end)
+
+    it("put the parts inside a window on the transparent backdrop and the controls on the default one", function()
+        local client = NewClient()
+        for _, kind in ipairs({ "panel", "sidebar", "inset", "tile" }) do
+            assert.are.equal("Transparent", client:Paint(kind).psStore.backdrop.template, kind)
+        end
+        for _, kind in ipairs({ "button", "dropdown", "editbox", "checkbox", "tab" }) do
+            assert.are.equal("Default", client:Paint(kind).psStore.backdrop.template, kind)
+        end
+    end)
+
+    it("leave the close button's glyph alone, without a backdrop", function()
+        local client = NewClient()
+        local close = client:Paint("close")
+        assert.are.equal("close", close.based)
+        assert.is_true(close.bared)
+        assert.is_nil(close.psStore)
+    end)
+
+    it("leave Polestar's own paint on the kinds the skin does not take", function()
+        local client = NewClient()
+        assert.is_nil(client:Skin().paint.scrollbar)
+    end)
+
+    it("light a control's border in ElvUI's value colour under the pointer", function()
+        local client = NewClient()
+        local m = client.E.media
+        local button = client:Paint("button")
+        local backdrop = button.psStore.backdrop
+        button:Fire("OnEnter")
+        assert.are.same(rgba(m.rgbvaluecolor), backdrop.borderColor)
+        button:Fire("OnLeave")
+        assert.are.same(rgba(m.bordercolor), backdrop.borderColor)
+        -- Painted again, the hover is hooked once.
+        client:Paint("button", button)
+        button:Fire("OnEnter")
+        assert.are.same(rgba(m.rgbvaluecolor), backdrop.borderColor)
+    end)
+
+    it("leave the border alone under the pointer once another skin took the frame", function()
+        local client = NewClient()
+        local button = client:Paint("button")
+        local backdrop = button.psStore.backdrop
+        client:SkinLeaves(button)
+        button:Fire("OnEnter")
+        assert.are.same(rgba(client.E.media.bordercolor), backdrop.borderColor)
+    end)
+
+    it("keep a focused field and a selected tab in the value colour, the pointer gone", function()
+        local client = NewClient()
+        local value = rgba(client.E.media.rgbvaluecolor)
+        local field = client.Frame("EditBox", UIParent)
+        field.psFocused = true
+        client:Paint("editbox", field)
+        assert.are.same(value, field.psStore.backdrop.borderColor)
+        local tab = client.Frame("Button", UIParent)
+        tab.psSelected = true
+        client:Paint("tab", tab)
+        tab:Fire("OnEnter")
+        tab:Fire("OnLeave")
+        assert.are.same(value, tab.psStore.backdrop.borderColor)
+    end)
+end)
+
+describe("the shadows", function()
+    it("are Eltruism's round the windows, at its length and in its colour, while its shadows are on", function()
+        local client = NewClient({ eltruism = true })
+        local backdrop = client:Paint("window").psStore.backdrop
+        assert.are.equal(4, backdrop.shadow.length)
+        assert.is_true(backdrop.shadow.colored)
+        assert.is_true(backdrop.shadow:IsShown())
+    end)
+
+    it("are WindTools' with its skins and its shadows on", function()
+        local client = NewClient({ windtools = true })
+        local backdrop = client:Paint("window").psStore.backdrop
+        assert.is_true(backdrop.shadow.wind)
+    end)
+
+    it("are none while Eltruism's and WindTools' own shadows are off", function()
+        for _, opts in ipairs({
+            { eltruism = false },
+            { windtools = false },
+            { windtools = true, windtoolsShadow = false },
+            {},
+        }) do
+            local client = NewClient(opts)
+            assert.is_nil(client:Paint("window").psStore.backdrop.shadow)
+        end
+    end)
+
+    it("go round windows only, not the parts and controls inside them", function()
+        local client = NewClient({ eltruism = true })
+        assert.is_nil(client:Paint("panel").psStore.backdrop.shadow)
+        assert.is_nil(client:Paint("button").psStore.backdrop.shadow)
+    end)
+
+    it("follow the plugin's switch at the next paint, and a bare window has none", function()
+        local client = NewClient({ eltruism = true })
+        local window = client:Paint("window")
+        local shadow = window.psStore.backdrop.shadow
+        client:Set("shadow", false)
+        client:Paint("window", window)
+        assert.is_false(shadow:IsShown())
+        client:Set("shadow", true)
+        client:Paint("window", window)
+        assert.is_true(shadow:IsShown())
+        window.psBare = true
+        client:Paint("window", window)
+        assert.is_false(shadow:IsShown())
+    end)
+end)
+
+describe("the options page", function()
+    it("is left out without ElvUI_Options", function()
+        local client = NewClient({ noOptions = true })
+        assert.is_nil(client.E.Options)
+    end)
+
+    it("reads and writes the settings by key, and has Polestar paint again", function()
+        local client = NewClient()
+        local page = client:LoadOptions()
+        assert.is_true(page.get({ "shadow" }))
+        client:Set("shadow", false)
+        assert.is_false(client:Db().shadow)
+        assert.are.equal(1, client.refreshes)
+        assert.is_string(page.args.desc.name)
+    end)
+
+    it("greys the shadow switch out without Eltruism or WindTools", function()
+        assert.is_true(NewClient():Option("shadow").disabled())
+        assert.is_false(NewClient({ windtools = false }):Option("shadow").disabled())
+        assert.is_false(NewClient({ eltruism = false }):Option("shadow").disabled())
+    end)
+
+    it("works without Polestar", function()
+        local client = NewClient({ polestar = false })
+        client:Set("font", false)
+        assert.is_false(client:Db().font)
+    end)
+end)

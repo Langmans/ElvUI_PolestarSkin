@@ -1,0 +1,48 @@
+# ElvUI Polestar Skin
+
+An ElvUI plugin that adds an **ElvUI** skin to **Polestar**, for WoW: Forever.
+
+- **Polestar's own skin list**: the skin shows up next to Polestar's own (Vellum, Hairline, ...).
+  Pick "ElvUI" there; switching back to another skin takes it all off again.
+- **ElvUI's look**: Polestar's windows and the panels inside them on ElvUI's transparent backdrop,
+  its buttons, drop-downs, fields, check boxes and tabs on ElvUI's default one, all in ElvUI's
+  border colour. Under the pointer, and on a focused field or the selected tab, the border lights
+  in ElvUI's value colour, as ElvUI's own buttons do. Polestar's window opacity setting still
+  applies.
+- **ElvUI's colours and font**: ElvUI's backdrop, border and value colours become Polestar's
+  palette (the value colour is the accent), and ElvUI's general font its text, followed when you
+  change them in ElvUI. Your own accent in Polestar's settings still wins.
+- **Shadows**: with Eltruism or WindTools loaded and that addon's own shadow option on, Polestar's
+  windows get its shadow. Polestar's own shadow is off in this skin.
+
+Polestar, Eltruism and WindTools are optional; without Polestar the plugin does nothing.
+
+## Use
+
+Pick **ElvUI** in Polestar's skin settings. Under `/ec` > **Polestar Skin**: whether Polestar takes
+ElvUI's font, and whether its windows get Eltruism's or WindTools' shadow.
+
+## How it works
+
+The skin is registered through Polestar's Skin API (`Polestar.Theme.RegisterSkin`, API 2), so
+nothing of Polestar's is hooked or changed:
+
+- Each painter lets Polestar paint its own look first (`base`), takes Polestar's fills, borders
+  and shadow off (`kit.bare`), and puts ElvUI's `SetTemplate` on a backdrop frame one level under
+  the painted frame. That frame lives in the paint kit's store (`kit.store`), which Polestar hides
+  when another skin paints the frame. Polestar's hover washes, glyphs and tab lines stay.
+- The colours and font come from the skin's resolver, which Polestar asks whenever it builds its
+  palette. After ElvUI reads its media again (`E:UpdateMedia`) and after a setting changes, the
+  plugin calls `Theme.Refresh`.
+- The skin's id in Polestar is the folder name.
+
+## Development
+
+`lua tests/check.lua` runs StyLua, WoW Lua LS, the busted specs and the coverage check (100%).
+`tests/setup-lua.ps1` sets up Lua 5.1 and the test rocks in `.lua\`. `InGame/Tests.lua` holds
+WoWUnit tests that check, in the game, what the specs' test client assumes about ElvUI, Polestar,
+Eltruism and WindTools; it is only in development builds.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
