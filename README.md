@@ -24,9 +24,12 @@ Polestar, Eltruism and WindTools are optional; without Polestar the plugin does 
 
 ## Use
 
-Pick **ElvUI** in Polestar's skin settings (`/ps` > Look > Theme > Colour > Skin & accent). Under
-`/ec` > **Polestar Skin**: whether Polestar takes ElvUI's font, whether its windows get Eltruism's
-or WindTools' shadow, and the tab style.
+At the first login with the plugin (after ElvUI's own installer), a short installer asks whether
+to make ElvUI the skin in Polestar; it switches at once, no reload needed. Later: the button **Use
+the ElvUI skin** under `/ec` > **Polestar Skin**, or pick **ElvUI** in Polestar's own skin settings
+(`/ps` > Look > Theme > Colour > Skin & accent). Also under `/ec` > Polestar Skin: the installer
+again, whether Polestar takes ElvUI's font, whether its windows get Eltruism's or WindTools'
+shadow, and the tab style.
 
 ## How it works
 
@@ -40,7 +43,10 @@ nothing of Polestar's is hooked or changed:
 - The colours and font come from the skin's resolver, which Polestar asks whenever it builds its
   palette. After ElvUI reads its media again (`E:UpdateMedia`) and after a setting changes, the
   plugin calls `Theme.Refresh`.
-- The skin's id in Polestar is the folder name.
+- The skin's id in Polestar is the folder name. The installer and the button pick it by writing
+  Polestar's `ui.skin` setting through `Polestar.Set`, as Polestar's own look cards do, so Polestar
+  repaints at once. The installer counts as run once it is finished or skipped, or when ElvUI is
+  Polestar's skin already; it is kept per character in ElvUI's private settings.
 
 ## Development
 

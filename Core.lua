@@ -1,10 +1,10 @@
 -- The plugin's ElvUI module. Its settings live in ElvUI's profile under the folder name
--- (E.db[NAME]). The skin itself is Polestar.lua, registered once ElvUI's Skins sees Polestar
+-- (E.db[NAME]), whether its installer ran in ElvUI's private settings (E.private[NAME]). The skin itself is Polestar.lua, registered once ElvUI's Skins sees Polestar
 -- loaded; Polestar paints with it from then on, and is told to paint again when ElvUI's media or a
 -- setting change.
 
 local NAME, ns = ... ---@type string, ElvUIPolestarSkinNamespace
-local E, P = ElvUI[1], ElvUI[4]
+local E, V, P = ElvUI[1], ElvUI[3], ElvUI[4]
 
 ns.NAME = NAME
 -- How Polestar's tabs mark the selected one: filled with the value colour on ElvUI's gloss
@@ -17,6 +17,7 @@ P[NAME] = {
     font = true,
     tabStyle = ns.tabStyles.gloss,
 }
+V[NAME] = { installed = false }
 
 local M = E:NewModule(NAME, "AceHook-3.0")
 
@@ -42,6 +43,8 @@ end
 function M:Initialize()
     LibStub("LibElvUIPlugin-1.0"):RegisterPlugin(NAME, ns.InsertOptions)
     self:SecureHook(E, "UpdateMedia", "MediaChanged")
+    -- A moment after login, as ElvUI queues its plugins' installers.
+    if not ns.Install.Done() then E:Delay(1, ns.Install.Queue) end
 end
 
 -- ElvUI's Skins calls this during its own start for an addon already loaded, before any plugin's

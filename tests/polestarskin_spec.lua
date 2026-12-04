@@ -332,7 +332,97 @@ describe("the shadows", function()
     end)
 end)
 
+describe("the installer", function()
+    it("is queued once, a moment after login, on a character that never ran it", function()
+        local client = NewClient()
+        assert.are.equal(0, #client.PI.queue)
+        client:RunDelays()
+        assert.are.equal(1, #client.PI.queue)
+        local install = client.PI.queue[1]
+        assert.are.equal("ElvUI_PolestarSkin", install.Name)
+        assert.are.equal(3, #install.Pages)
+        assert.are.equal(3, #install.StepTitles)
+    end)
+
+    it("is not queued once it ran, before ElvUI's own, or without the skin in Polestar", function()
+        for _, opts in ipairs({
+            { installed = true },
+            { elvuiInstalled = false },
+            { polestar = false },
+            { polestarRefuses = "no" },
+        }) do
+            local client = NewClient(opts)
+            client:RunDelays()
+            assert.are.equal(0, #client.PI.queue)
+        end
+    end)
+
+    it("counts as run, unqueued, when ElvUI is the skin in Polestar already", function()
+        local client = NewClient({ polestarSkin = "ElvUI_PolestarSkin" })
+        client:RunDelays()
+        assert.are.equal(0, #client.PI.queue)
+        assert.is_true(client.E.private.ElvUI_PolestarSkin.installed)
+    end)
+
+    it("makes ElvUI the skin in Polestar, or keeps Polestar's", function()
+        local client = NewClient({ polestarSkin = "vellum" })
+        client:RunDelays()
+        local frame = client:InstallPage(2)
+        assert.is_true(frame.Option1.shown and frame.Option2.shown)
+        assert.is_string(frame.SubTitle.text)
+        client:Click(2)
+        assert.are.equal("vellum", client.polestarSettings["ui.skin"])
+        client:Click(1)
+        assert.are.equal("ElvUI_PolestarSkin", client.polestarSettings["ui.skin"])
+    end)
+
+    it("can be skipped on its first page", function()
+        local client = NewClient()
+        client:RunDelays()
+        local frame = client:InstallPage(1)
+        assert.is_true(frame.Option1.shown)
+        client:Click(1)
+        assert.is_true(client.E.private.ElvUI_PolestarSkin.installed)
+        assert.is_true(client.PI.closed)
+    end)
+
+    it("is done on its last page, without a reload", function()
+        local client = NewClient()
+        client:RunDelays()
+        client:InstallPage(3)
+        client:Click(1)
+        assert.is_true(client.E.private.ElvUI_PolestarSkin.installed)
+        assert.is_true(client.PI.closed)
+    end)
+end)
+
 describe("the options page", function()
+    it("makes ElvUI the skin in Polestar from its button, greyed out once it is", function()
+        local client = NewClient({ polestarSkin = "vellum" })
+        local use = client:Option("use")
+        assert.are.equal("execute", use.type)
+        assert.is_false(use.disabled())
+        use.func()
+        assert.are.equal("ElvUI_PolestarSkin", client.polestarSettings["ui.skin"])
+        assert.is_true(use.disabled())
+    end)
+
+    it("runs the installer again from its button, also once it ran", function()
+        local client = NewClient({ installed = true })
+        local install = client:Option("install")
+        assert.is_false(install.disabled())
+        install.func()
+        assert.are.equal(1, #client.PI.queue)
+    end)
+
+    it("greys both buttons out without the skin in Polestar", function()
+        for _, opts in ipairs({ { polestar = false }, { polestarRefuses = "no" } }) do
+            local client = NewClient(opts)
+            assert.is_true(client:Option("use").disabled())
+            assert.is_true(client:Option("install").disabled())
+        end
+    end)
+
     it("is left out without ElvUI_Options", function()
         local client = NewClient({ noOptions = true })
         assert.is_nil(client.E.Options)

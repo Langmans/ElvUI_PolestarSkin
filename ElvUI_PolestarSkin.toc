@@ -12,6 +12,7 @@ Locales\enUS.lua
 Core.lua
 Shadow.lua
 Polestar.lua
+Install.lua
 Options.lua
 
 #@debug@

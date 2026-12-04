@@ -7,6 +7,7 @@
 ---ElvUI's global: { E, L, V, P, G }; the plugin uses the engine and the profile defaults.
 ---@class ElvUIGlobal
 ---@field [1] ElvUIEngine
+---@field [3] table<string, table> private defaults (V)
 ---@field [4] {general: {font: string, fontStyle: string}, [string]: table} profile defaults (P)
 
 ---@type ElvUIGlobal
@@ -35,6 +36,23 @@ ElvUI = nil
 ---@field RegisterModule fun(self: ElvUIEngine, name: string)
 ---@field GetModule fun(self: ElvUIEngine, name: string): any
 ---@field UpdateMedia fun(self: ElvUIEngine, mediaType: string?)
+---@field Delay fun(self: ElvUIEngine, delay: number, func: function, ...: any)
+
+---ElvUI's PluginInstaller (General\PluginInstaller.lua).
+---@class ElvUIPluginInstaller
+---@field Queue fun(self: ElvUIPluginInstaller, install: {Title: string, Name: string, Pages: function[], StepTitles: string[]})
+---@field CloseInstall fun(self: ElvUIPluginInstaller)
+
+---ElvUI's PluginInstaller frame: a title, three lines of text and four option buttons.
+---@class ElvUIPluginInstallFrame : Frame
+---@field SubTitle FontString
+---@field Desc1 FontString
+---@field Desc2 FontString
+---@field Desc3 FontString
+---@field Option1 Button
+---@field Option2 Button
+---@field Option3 Button
+---@field Option4 Button
 
 ---@class ElvUIPolestarSkinModule
 ---@field GetName fun(self: ElvUIPolestarSkinModule): string
@@ -53,6 +71,7 @@ ElvUI = nil
 ---@field Select fun(self: LibAceConfigHelper, name: string, desc: string?, order: number, values: table<string, string>, confirm: boolean?, width: (string|number)?, get: function?, set: function?, disabled: function?): table
 ---@field Toggle fun(self: LibAceConfigHelper, name: string, desc: string?, order: number, tristate: boolean?, confirm: boolean?, width: (string|number)?, get: function?, set: function?, disabled: function?): table
 ---@field Description fun(self: LibAceConfigHelper, name: string, order: number): table
+---@field Execute fun(self: LibAceConfigHelper, name: string, desc: string?, order: number, func: function, image: string?, confirm: boolean?, width: (string|number)?, get: function?, set: function?, disabled: function?): table
 
 ---@class LibSharedMedia
 ---@field Fetch fun(self: LibSharedMedia, mediaType: string, name: string): string
@@ -82,6 +101,8 @@ ElvUI = nil
 ---Polestar's global; nil without Polestar, which the plugin only reads once Polestar is loaded.
 ---@class PolestarGlobal
 ---@field Theme PolestarTheme
+---@field Get fun(path: string): any a setting by its path (Core\Init.lua), such as "ui.skin"
+---@field Set fun(path: string, value: any) a setting written; Polestar acts on it at once
 
 ---@type PolestarGlobal
 Polestar = nil
@@ -129,6 +150,14 @@ WindTools = nil
 ---@field registered boolean? Polestar took the skin
 ---@field Register fun()
 ---@field Refresh fun()
+---@field InUse fun(): boolean the skin is the one picked in Polestar
+---@field Use fun() the skin picked in Polestar
+
+---Install.lua.
+---@class ElvUIPolestarSkinInstall
+---@field Done fun(): boolean
+---@field Finish fun()
+---@field Queue fun(again: boolean?)
 
 ---The addon's private namespace, shared by its files.
 ---@class ElvUIPolestarSkinNamespace
@@ -139,3 +168,4 @@ WindTools = nil
 ---@field InsertOptions fun()
 ---@field Shadow ElvUIPolestarSkinShadow
 ---@field Polestar ElvUIPolestarSkinPolestar
+---@field Install ElvUIPolestarSkinInstall

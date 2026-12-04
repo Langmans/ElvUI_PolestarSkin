@@ -9,3 +9,5 @@
 - A choice of tab style: ElvUI's gloss texture with the selected tab in the value colour
   (default, as Eltruism's ElvUI settings tabs), Polestar's accent bar, a value-colour outline,
   text only, or plain.
+- A first-run installer and a button under `/ec` > Polestar Skin that make ElvUI the skin in
+  Polestar at once, without a reload.

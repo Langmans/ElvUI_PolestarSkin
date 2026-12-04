@@ -1,8 +1,9 @@
 -- A simulated client for the plugin. ElvUI: E with its media, profile, private settings and options,
--- SetTemplate and CreateShadow as Toolkit.lua has them, the Skins module's addon callbacks,
--- LibElvUIPlugin, AceLocale, SharedMedia and LibAceConfigHelper. Polestar: its Skin API as
--- Theme/SkinApi.lua and Theme/Theme.lua offer it (RegisterSkin, the paint kit, Refresh), with a
--- painter run the way Theme.Skin runs one. Eltruism and WindTools: their shadow settings and
+-- SetTemplate and CreateShadow as Toolkit.lua has them, E:Delay, the Skins module's addon callbacks,
+-- the PluginInstaller and its frame, LibElvUIPlugin, AceLocale, SharedMedia and
+-- LibAceConfigHelper. Polestar: its Skin API as Theme/SkinApi.lua and Theme/Theme.lua offer it
+-- (RegisterSkin, the paint kit, Refresh), with a painter run the way Theme.Skin runs one, and its
+-- settings (Get, Set). Eltruism and WindTools: their shadow settings and
 -- shadow makers. NewClient() resets the globals, loads the .toc's files, then logs in.
 
 ---@class TestClientOptions
@@ -16,6 +17,9 @@
 ---@field windtools boolean? ElvUI_WindTools is loaded, with its skins on (true) or off
 ---@field windtoolsShadow boolean? WindTools' own shadow option, default on
 ---@field elvuiFont string? ElvUI's general font in the profile (E.db.general.font)
+---@field installed boolean? the plugin's installer already ran on this character
+---@field elvuiInstalled boolean? default true: ElvUI's own installer is done
+---@field polestarSkin string? the skin chosen in Polestar's settings (ui.skin), default none
 
 ---@param t table
 ---@return table
@@ -31,7 +35,7 @@ end
 function NewClient(opts)
     opts = opts or {}
     local name = opts.name or "ElvUI_PolestarSkin"
-    local client = { modules = {}, ns = {}, NAME = name, refreshes = 0, errors = {} }
+    local client = { modules = {}, ns = {}, NAME = name, refreshes = 0, errors = {}, delays = {} }
 
     -- The error handler (BugSack's, the error frame): records what it is handed.
     function geterrorhandler()
@@ -166,6 +170,17 @@ function NewClient(opts)
             disabled = disabled,
         }
     end
+    function ACH:Execute(execName, desc, order, func, _, _, width, _, _, disabled)
+        return {
+            type = "execute",
+            name = execName,
+            desc = desc,
+            order = order,
+            func = func,
+            width = width,
+            disabled = disabled,
+        }
+    end
     function ACH:Description(descName, order)
         return { type = "description", name = descName, order = order }
     end
@@ -233,13 +248,44 @@ function NewClient(opts)
     ---Where ElvUI reads its media again (after a colour or font option, a new profile).
     function E:UpdateMedia(_) end
 
+    ---E:Delay: the call is kept until client:RunDelays().
+    function E:Delay(_, fn, ...)
+        client.delays[#client.delays + 1] = { fn = fn, args = { ... } }
+    end
+
     local S = { callbacks = {} }
     ---S:AddCallbackForAddon runs the function once ElvUI's skins are up and the addon is loaded.
     function S:AddCallbackForAddon(addonName, _, fn)
         self.callbacks[#self.callbacks + 1] = { addon = addonName, fn = fn }
     end
+    -- The PluginInstaller: Queue keeps each install; the frame has its texts and option buttons.
+    local PI = { queue = {} }
+    function PI:Queue(install)
+        self.queue[#self.queue + 1] = install
+    end
+    function PI:CloseInstall()
+        self.closed = true
+    end
+    local installFrame = Frame("Frame", UIParent)
+    for _, key in ipairs({ "SubTitle", "Desc1", "Desc2", "Desc3" }) do
+        installFrame[key] = {
+            SetText = function(self, value)
+                self.text = value
+            end,
+        }
+    end
+    for i = 1, 4 do
+        local option = Frame("Button", installFrame)
+        option.shown = false
+        function option:SetText(text)
+            self.text = text
+        end
+        installFrame["Option" .. i] = option
+    end
+    _G.PluginInstallFrame = installFrame
+    client.PI = PI
     function E:GetModule(moduleName)
-        return ({ Skins = S })[moduleName]
+        return ({ Skins = S, PluginInstaller = PI })[moduleName]
     end
     function E:NewModule(moduleName)
         local module = { name = moduleName }
@@ -289,8 +335,18 @@ function NewClient(opts)
                 f.bared = true
             end,
         }
-        _G.Polestar = { Theme = Theme }
-        client.Theme = Theme
+        -- Polestar's settings by path (Core/Init.lua's ns.Get and ns.Set), ui.skin among them.
+        local settings = { ["ui.skin"] = opts.polestarSkin }
+        _G.Polestar = {
+            Theme = Theme,
+            Get = function(path)
+                return settings[path]
+            end,
+            Set = function(path, value)
+                settings[path] = value
+            end,
+        }
+        client.Theme, client.polestarSettings = Theme, settings
     end
 
     for _, file in ipairs(TOC_FILES) do
@@ -301,6 +357,8 @@ function NewClient(opts)
     -- runs the addon callbacks of loaded addons, then the plugins' modules start.
     E.db = copy(P)
     E.private = copy(V)
+    E.private.install_complete = opts.elvuiInstalled ~= false and "16.01" or nil
+    E.private[name].installed = opts.installed or false
     for k, v in pairs(opts.db or {}) do
         E.db[name][k] = v
     end
@@ -399,6 +457,30 @@ function NewClient(opts)
     ---The plugin's settings in the profile.
     function client:Db()
         return E.db[name]
+    end
+    ---Runs the E:Delay calls made so far.
+    function client:RunDelays()
+        local delays = self.delays
+        self.delays = {}
+        for _, d in ipairs(delays) do
+            d.fn(unpack(d.args))
+        end
+    end
+    ---Shows page n of the install queued last, its option buttons cleared first.
+    ---@param n integer
+    ---@return table frame PluginInstallFrame
+    function client:InstallPage(n)
+        for i = 1, 4 do
+            installFrame["Option" .. i].shown = false
+            installFrame["Option" .. i].scripts.OnClick = nil
+        end
+        PI.queue[#PI.queue].Pages[n]()
+        return installFrame
+    end
+    ---Clicks an option button of the installer page shown.
+    ---@param i integer
+    function client:Click(i)
+        installFrame["Option" .. i]:Fire("OnClick")
     end
     return client
 end

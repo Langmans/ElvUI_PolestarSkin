@@ -213,3 +213,15 @@ end
 function Skin.Refresh()
     if Skin.registered then Polestar.Theme.Refresh() end
 end
+
+---Whether the skin is the one picked in Polestar's settings (ui.skin).
+---@return boolean
+function Skin.InUse()
+    return Skin.registered == true and Polestar.Get("ui.skin") == Skin.ID
+end
+
+---Picks the skin in Polestar's settings, as Polestar's own look cards do: Polestar paints with it
+---at once, no reload needed.
+function Skin.Use()
+    Polestar.Set("ui.skin", Skin.ID)
+end

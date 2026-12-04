@@ -24,17 +24,35 @@ local function noShadow()
     return not ns.Shadow.AddonLoaded()
 end
 
+---The buttons need Polestar to have taken the skin.
+---@return boolean
+local function noSkin()
+    return not ns.Polestar.registered
+end
+
+---The skin button is greyed out while ElvUI is Polestar's skin already.
+---@return boolean
+local function inUse()
+    return ns.Polestar.InUse() or noSkin()
+end
+
+local function installAgain()
+    ns.Install.Queue(true)
+end
+
 ---Adds the page; LibElvUIPlugin calls it once ElvUI_Options is loaded.
 function ns.InsertOptions()
     local ACH = E.Libs.ACH
     local page = ACH:Group(L.TITLE, nil, 50, nil, get, set)
     page.args.desc = ACH:Description(L.DESC, 1)
-    page.args.font = ACH:Toggle(L.font_TITLE, L.font_DESC, 2, nil, nil, "full")
-    page.args.shadow = ACH:Toggle(L.shadow_TITLE, L.shadow_DESC, 3, nil, nil, "full", nil, nil, noShadow)
+    page.args.use = ACH:Execute(L.USE, L.USE_DESC, 2, ns.Polestar.Use, nil, nil, nil, nil, nil, inUse)
+    page.args.install = ACH:Execute(L.INSTALL_AGAIN, nil, 3, installAgain, nil, nil, nil, nil, nil, noSkin)
+    page.args.font = ACH:Toggle(L.font_TITLE, L.font_DESC, 4, nil, nil, "full")
+    page.args.shadow = ACH:Toggle(L.shadow_TITLE, L.shadow_DESC, 5, nil, nil, "full", nil, nil, noShadow)
     local styles = {}
     for key in pairs(ns.tabStyles) do
         styles[key] = L["tabStyle_" .. key]
     end
-    page.args.tabStyle = ACH:Select(L.tabStyle_TITLE, L.tabStyle_DESC, 4, styles)
+    page.args.tabStyle = ACH:Select(L.tabStyle_TITLE, L.tabStyle_DESC, 6, styles)
     E.Options.args[NAME] = page
 end
