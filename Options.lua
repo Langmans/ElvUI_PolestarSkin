@@ -54,5 +54,6 @@ function ns.InsertOptions()
         styles[key] = L["tabStyle_" .. key]
     end
     page.args.tabStyle = ACH:Select(L.tabStyle_TITLE, L.tabStyle_DESC, 6, styles)
+    page.args.autoRoute = ACH:Toggle(L.autoRoute_TITLE, L.autoRoute_DESC, 7, nil, nil, "full")
     E.Options.args[NAME] = page
 end

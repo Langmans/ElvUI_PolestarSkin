@@ -76,6 +76,24 @@ function Tests:ElvUIHasThePluginInstaller()
     IsTrue(f.SubTitle ~= nil and f.Desc1 ~= nil and f.Option1 ~= nil and f.Option2 ~= nil)
 end
 
+function Tests:ElvUIHasTheSkinsAndTexturesForAutoRoute()
+    local S = E:GetModule("Skins") --[[@as ElvUISkins]]
+    IsTrue(isFunction(S.HandleButton) and isFunction(S.HandleCheckBox))
+    IsTrue(isFunction(S.HandleSliderFrame) and isFunction(S.HandleScrollBar))
+    AreEqual("string", type(E.Media.Textures.PlusButton))
+    AreEqual("string", type(E.Media.Textures.MinusButton))
+end
+
+function Tests:PolestarAutoRouteHasTheFramesSkinned()
+    if not C_AddOns.IsAddOnLoaded("PolestarAutoRoute") then return end
+    local button = _G.PolestarAutoRouteButton --[[@as {Left: table?, Right: table?}?]]
+    IsTrue(button ~= nil and button.Left ~= nil and button.Right ~= nil)
+    IsTrue(_G.PolestarAutoRouteOptions ~= nil)
+    IsTrue(_G.PolestarAutoRouteOptionsScrollScrollBar ~= nil)
+    local JP = Polestar.UI and Polestar.UI.JourneyPanel
+    IsTrue(JP ~= nil and isFunction(JP.Refresh))
+end
+
 function Tests:PolestarKnowsTheSkin()
     if not Polestar then return end
     IsTrue(ns.Polestar.registered)

@@ -34,4 +34,6 @@ L.tabStyle_bar = "Bar"
 L.tabStyle_outline = "Outline"
 L.tabStyle_text = "Text"
 L.tabStyle_plain = "Plain"
+L.autoRoute_TITLE = "PolestarAutoRoute"
+L.autoRoute_DESC = "ElvUI's look on PolestarAutoRoute's own frames: its Recalculate route button, the fold icon of its block in the guide window, and its options panel (/psroute). Takes effect at the next /reload."
 -- stylua: ignore end

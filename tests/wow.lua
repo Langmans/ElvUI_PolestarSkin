@@ -20,6 +20,8 @@
 ---@field installed boolean? the plugin's installer already ran on this character
 ---@field elvuiInstalled boolean? default true: ElvUI's own installer is done
 ---@field polestarSkin string? the skin chosen in Polestar's settings (ui.skin), default none
+---@field autoRoute boolean? PolestarAutoRoute is loaded, with its button and options panel built
+---@field autoRouteBare boolean? with autoRoute: none of its frames is there (not what the plugin expects)
 
 ---@param t table
 ---@return table
@@ -36,6 +38,11 @@ function NewClient(opts)
     opts = opts or {}
     local name = opts.name or "ElvUI_PolestarSkin"
     local client = { modules = {}, ns = {}, NAME = name, refreshes = 0, errors = {}, delays = {} }
+    -- The files the client knows by path, with their file IDs.
+    client.fileIDs = {
+        ["Interface\\Buttons\\UI-PlusButton-Up"] = 130838,
+        ["Interface\\Buttons\\UI-MinusButton-Up"] = 130821,
+    }
 
     -- The error handler (BugSack's, the error frame): records what it is handed.
     function geterrorhandler()
@@ -57,9 +64,12 @@ function NewClient(opts)
     ---adds BackdropTemplate where it is missing) and the scripts a test can fire.
     ---@param kind string? the object type, default "Frame"
     ---@param parent table?
+    ---@param frameName string? a global name, as CreateFrame's
     ---@return table
-    local function Frame(kind, parent)
-        local f = { kind = kind or "Frame", children = {}, scripts = {}, shown = true, parent = parent }
+    local function Frame(kind, parent, frameName)
+        local f =
+            { kind = kind or "Frame", children = {}, scripts = {}, shown = true, parent = parent, name = frameName }
+        if frameName then _G[frameName] = f end
         -- A child sits one level above its parent, as the client stacks them.
         f.level = parent and parent.level + 1 or 1
         if parent then parent.children[#parent.children + 1] = f end
@@ -68,6 +78,23 @@ function NewClient(opts)
         end
         function f:GetParent()
             return self.parent
+        end
+        function f:GetName()
+            return self.name
+        end
+        function f:GetChildren()
+            return unpack(self.children)
+        end
+        ---A texture, which keeps its file as the client does: a path set is read back as its file ID.
+        function f:CreateTexture()
+            local t = {}
+            function t:SetTexture(file)
+                self.file = file
+            end
+            function t:GetTextureFileID()
+                return client.fileIDs[self.file] or self.file
+            end
+            return t
         end
         function f:SetAllPoints(target)
             self.allPoints = target
@@ -253,10 +280,21 @@ function NewClient(opts)
         client.delays[#client.delays + 1] = { fn = fn, args = { ... } }
     end
 
+    -- ElvUI's media paths (E.Media), next to its colours (E.media).
+    E.Media =
+        { Textures = { PlusButton = "Interface\\ElvUI\\PlusButton", MinusButton = "Interface\\ElvUI\\MinusButton" } }
+
     local S = { callbacks = {} }
     ---S:AddCallbackForAddon runs the function once ElvUI's skins are up and the addon is loaded.
     function S:AddCallbackForAddon(addonName, _, fn)
         self.callbacks[#self.callbacks + 1] = { addon = addonName, fn = fn }
+    end
+    -- Skins.lua's handlers: each marks the frame with what handled it, and counts.
+    for _, handler in ipairs({ "HandleButton", "HandleCheckBox", "HandleSliderFrame", "HandleScrollBar" }) do
+        S[handler] = function(_, frame)
+            frame.handled = handler
+            frame.handledTimes = (frame.handledTimes or 0) + 1
+        end
     end
     -- The PluginInstaller: Queue keeps each install; the frame has its texts and option buttons.
     local PI = { queue = {} }
@@ -337,7 +375,14 @@ function NewClient(opts)
         }
         -- Polestar's settings by path (Core/Init.lua's ns.Get and ns.Set), ui.skin among them.
         local settings = { ["ui.skin"] = opts.polestarSkin }
+        -- The Journey panel of the guide window (UI/JourneyPanel.lua): its frame, and Refresh.
+        local JP = { frame = Frame("Frame", UIParent) }
+        function JP.Refresh()
+            client.journeyRefreshes = (client.journeyRefreshes or 0) + 1
+        end
+        client.JP = JP
         _G.Polestar = {
+            UI = { JourneyPanel = JP },
             Theme = Theme,
             Get = function(path)
                 return settings[path]
@@ -385,8 +430,41 @@ function NewClient(opts)
             end,
         }
     end
+    -- PolestarAutoRoute, as its ADDON_LOADED leaves it: the floating Recalculate button
+    -- (UIPanelButtonTemplate: Left, Middle, Right) and its options panel, a scroll frame over cards
+    -- (BackdropTemplate, with title, items and key) holding check boxes, buttons and the slider.
+    _G.PolestarAutoRouteButton, _G.PolestarAutoRouteOptions, _G.PolestarAutoRouteOptionsScrollScrollBar = nil, nil, nil
+    C_AddOns = {
+        IsAddOnLoaded = function(addonName)
+            return addonName == "PolestarAutoRoute" and opts.autoRoute == true
+        end,
+    }
+    local function panelButton(parent, buttonName)
+        local b = Frame("Button", parent, buttonName)
+        b.Left, b.Middle, b.Right = {}, {}, {}
+        return b
+    end
+    client.panelButton = panelButton
+    if opts.autoRoute and not opts.autoRouteBare then
+        local ar = {}
+        ar.button = panelButton(UIParent, "PolestarAutoRouteButton")
+        ar.panel = Frame("Frame", UIParent, "PolestarAutoRouteOptions")
+        ar.panel.shown = false
+        ar.scroll = Frame("ScrollFrame", ar.panel, "PolestarAutoRouteOptionsScroll")
+        ar.scrollBar = Frame("Slider", ar.scroll, "PolestarAutoRouteOptionsScrollScrollBar")
+        ar.scrollUp = Frame("Button", ar.scrollBar)
+        ar.content = Frame("Frame", ar.scroll)
+        ar.card = Frame("Frame", ar.content)
+        ar.card.title, ar.card.items, ar.card.key = {}, {}, "settings"
+        ar.check = Frame("CheckButton", ar.card)
+        ar.cardButton = panelButton(ar.card)
+        ar.slider = Frame("Slider", ar.card, "PolestarAutoRouteFarmSlider")
+        ar.row = Frame("Frame", ar.card)
+        client.ar = ar
+    end
     for _, cb in ipairs(S.callbacks) do
         if cb.addon == "Polestar" and opts.polestar ~= false then cb.fn() end
+        if cb.addon == "PolestarAutoRoute" and opts.autoRoute then cb.fn() end
     end
     for _, module in pairs(client.modules) do
         module:Initialize()
@@ -481,6 +559,24 @@ function NewClient(opts)
     ---@param i integer
     function client:Click(i)
         installFrame["Option" .. i]:Fire("OnClick")
+    end
+    ---Opens PolestarAutoRoute's options panel, as the Settings window shows it.
+    function client:OpenAutoRouteOptions()
+        self.ar.panel.shown = true
+        self.ar.panel:Fire("OnShow")
+    end
+    ---PolestarAutoRoute's block in the Journey panel, as Journey.lua builds it at login: a frame
+    ---under the panel's frame, its title line a frame with the fold icon (Blizzard's minus while
+    ---unfolded) and the label; then the panel refreshed.
+    ---@return table head the title line
+    function client:AutoRouteBlock()
+        local block = Frame("Frame", self.JP.frame)
+        local head = Frame("Frame", block)
+        head.Fold = head:CreateTexture()
+        head.Fold:SetTexture("Interface\\Buttons\\UI-MinusButton-Up")
+        head.Label = {}
+        self.JP.Refresh()
+        return head
     end
     return client
 end

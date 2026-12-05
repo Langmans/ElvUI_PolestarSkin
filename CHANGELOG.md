@@ -11,3 +11,5 @@
   text only, or plain.
 - A first-run installer and a button under `/ec` > Polestar Skin that make ElvUI the skin in
   Polestar at once, without a reload.
+- ElvUI's skins on PolestarAutoRoute's own frames: its Recalculate route button, the fold icon of
+  its block and its options panel, behind a switch.

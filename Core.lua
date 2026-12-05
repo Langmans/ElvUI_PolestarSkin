@@ -16,6 +16,7 @@ P[NAME] = {
     shadow = true,
     font = true,
     tabStyle = ns.tabStyles.gloss,
+    autoRoute = true,
 }
 V[NAME] = { installed = false }
 
@@ -52,6 +53,9 @@ end
 local S = E:GetModule("Skins") ---@type ElvUISkins
 S:AddCallbackForAddon("Polestar", NAME, function()
     ns.Polestar.Register()
+end)
+S:AddCallbackForAddon("PolestarAutoRoute", NAME .. "_PolestarAutoRoute", function()
+    ns.AutoRoute.Skin()
 end)
 
 E:RegisterModule(M:GetName())

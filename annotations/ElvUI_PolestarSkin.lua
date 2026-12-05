@@ -28,6 +28,7 @@ ElvUI = nil
 
 ---@class ElvUIEngine
 ---@field media ElvUIMedia
+---@field Media {Textures: {PlusButton: string, MinusButton: string}} ElvUI's media paths
 ---@field db table<string, any>|{general: {font: string, fontStyle: string}} the profile; the plugin's settings under its folder name
 ---@field public private table<string, any> the private settings
 ---@field Libs {ACH: LibAceConfigHelper, LSM: LibSharedMedia}
@@ -61,6 +62,10 @@ ElvUI = nil
 ---ElvUI's Skins module (Skins.lua): what the plugin uses of it.
 ---@class ElvUISkins
 ---@field AddCallbackForAddon fun(self: ElvUISkins, addonName: string, name: string, func: fun())
+---@field HandleButton fun(self: ElvUISkins, button: Frame)
+---@field HandleCheckBox fun(self: ElvUISkins, checkbox: Frame)
+---@field HandleSliderFrame fun(self: ElvUISkins, slider: Frame)
+---@field HandleScrollBar fun(self: ElvUISkins, scrollBar: Frame)
 
 ---@class LibElvUIPlugin
 ---@field RegisterPlugin fun(self: LibElvUIPlugin, name: string, callback: fun())
@@ -101,6 +106,7 @@ ElvUI = nil
 ---Polestar's global; nil without Polestar, which the plugin only reads once Polestar is loaded.
 ---@class PolestarGlobal
 ---@field Theme PolestarTheme
+---@field UI {JourneyPanel: {frame: Frame?, Refresh: function}?}? the guide window's Journey panel (UI\JourneyPanel.lua)
 ---@field Get fun(path: string): any a setting by its path (Core\Init.lua), such as "ui.skin"
 ---@field Set fun(path: string, value: any) a setting written; Polestar acts on it at once
 
@@ -136,6 +142,7 @@ WindTools = nil
 ---@field shadow boolean Eltruism's or WindTools' shadow round Polestar's windows
 ---@field font boolean ElvUI's general font for Polestar's text
 ---@field tabStyle string one of ns.tabStyles: how the selected tab is marked
+---@field autoRoute boolean ElvUI's look on PolestarAutoRoute's own frames
 
 ---Shadow.lua.
 ---@class ElvUIPolestarSkinShadow
@@ -169,3 +176,4 @@ WindTools = nil
 ---@field Shadow ElvUIPolestarSkinShadow
 ---@field Polestar ElvUIPolestarSkinPolestar
 ---@field Install ElvUIPolestarSkinInstall
+---@field AutoRoute {Skin: fun()} AutoRoute.lua

@@ -52,7 +52,7 @@ describe("the in-game tests", function()
     it("register one group named after the folder, run at login, and all pass on the test client", function()
         -- Default settings with both ElvUI edits, and without Polestar.
         local setups = {
-            { eltruism = true, windtools = true },
+            { eltruism = true, windtools = true, autoRoute = true },
             { polestar = false },
         }
         for _, opts in ipairs(setups) do
@@ -63,7 +63,7 @@ describe("the in-game tests", function()
             assert.are.equal(1, #groups)
             assert.are.equal("ElvUI_PolestarSkin", groups[1].name)
             assert.are.same({ "PLAYER_LOGIN" }, groups[1].events)
-            assert.is_true(#groups[1].tests >= 9)
+            assert.is_true(#groups[1].tests >= 11)
             for _, test in ipairs(groups[1].tests) do
                 local ok, err = pcall(test.run)
                 assert(ok, test.name .. ": " .. tostring(err))

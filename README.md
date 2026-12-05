@@ -20,7 +20,13 @@ An ElvUI plugin that adds an **ElvUI** skin to **Polestar**, for WoW: Forever.
 - **Shadows**: with Eltruism or WindTools loaded and that addon's own shadow option on, Polestar's
   windows get its shadow. Polestar's own shadow is off in this skin.
 
-Polestar, Eltruism and WindTools are optional; without Polestar the plugin does nothing.
+- **PolestarAutoRoute**: its route already shows in Polestar's window, so the skin covers it. Its
+  own frames get ElvUI's skins too: the floating Recalculate route button, the fold icon of its
+  block in the guide window (ElvUI's plus and minus), and its options panel (`/psroute`). A switch
+  under `/ec` > Polestar Skin, taking effect at the next reload.
+
+Polestar, PolestarAutoRoute, Eltruism and WindTools are optional; without Polestar the plugin does
+nothing.
 
 ## Use
 
@@ -43,6 +49,11 @@ nothing of Polestar's is hooked or changed:
 - The colours and font come from the skin's resolver, which Polestar asks whenever it builds its
   palette. After ElvUI reads its media again (`E:UpdateMedia`) and after a setting changes, the
   plugin calls `Theme.Refresh`.
+- PolestarAutoRoute's frames are outside the Skin API: ElvUI's Skins runs the plugin's callback
+  once that addon is loaded. The button is found by its name; the options panel's pieces (cards,
+  check boxes, buttons, slider, scroll bar) each time the panel shows, so rows it adds later are
+  skinned too; the fold icon under Polestar's Journey panel after its refresh, swapped to ElvUI's
+  textures whenever PolestarAutoRoute sets Blizzard's. Anything not found is left alone.
 - The skin's id in Polestar is the folder name. The installer and the button pick it by writing
   Polestar's `ui.skin` setting through `Polestar.Set`, as Polestar's own look cards do, so Polestar
   repaints at once. The installer counts as run once it is finished or skipped, or when ElvUI is
