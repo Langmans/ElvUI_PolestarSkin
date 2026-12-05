@@ -51,7 +51,8 @@ nothing of Polestar's is hooked or changed:
   plugin calls `Theme.Refresh`.
 - PolestarAutoRoute's frames are outside the Skin API: ElvUI's Skins runs the plugin's callback
   once that addon is loaded. The button is found by its name; the options panel's pieces (cards,
-  check boxes, buttons, slider, scroll bar) each time the panel shows, so rows it adds later are
+  check boxes, buttons, slider, scroll bar, the progress bar in the value colour) each time the
+  panel shows, so rows it adds later are
   skinned too; the fold icon under Polestar's Journey panel after its refresh, swapped to ElvUI's
   textures whenever PolestarAutoRoute sets Blizzard's. Anything not found is left alone.
 - The skin's id in Polestar is the folder name. The installer and the button pick it by writing

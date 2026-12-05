@@ -80,6 +80,7 @@ function Tests:ElvUIHasTheSkinsAndTexturesForAutoRoute()
     local S = E:GetModule("Skins") --[[@as ElvUISkins]]
     IsTrue(isFunction(S.HandleButton) and isFunction(S.HandleCheckBox))
     IsTrue(isFunction(S.HandleSliderFrame) and isFunction(S.HandleScrollBar))
+    IsTrue(isFunction(S.HandleStatusBar))
     AreEqual("string", type(E.Media.Textures.PlusButton))
     AreEqual("string", type(E.Media.Textures.MinusButton))
 end

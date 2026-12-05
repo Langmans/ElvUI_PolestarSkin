@@ -66,6 +66,7 @@ ElvUI = nil
 ---@field HandleCheckBox fun(self: ElvUISkins, checkbox: Frame)
 ---@field HandleSliderFrame fun(self: ElvUISkins, slider: Frame)
 ---@field HandleScrollBar fun(self: ElvUISkins, scrollBar: Frame)
+---@field HandleStatusBar fun(self: ElvUISkins, statusBar: Frame, color: number[]?, template: string?)
 
 ---@class LibElvUIPlugin
 ---@field RegisterPlugin fun(self: LibElvUIPlugin, name: string, callback: fun())

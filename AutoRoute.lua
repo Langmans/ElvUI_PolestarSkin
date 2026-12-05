@@ -31,8 +31,9 @@ local function foldFile(texture, file)
     if key then texture:SetTexture(E.Media.Textures[key]) end
 end
 
----One piece of the options panel, by what it is: a check box, a slider, a panel button
----(UIPanelButtonTemplate's Left and Right), or a card (a frame with title, items and key).
+---One piece of the options panel, by what it is: a check box, a slider, the progress bar (in
+---ElvUI's value colour), a panel button (UIPanelButtonTemplate's Left and Right), or a card (a
+---frame with title, items and key).
 ---@param frame Frame
 local function skinPiece(frame)
     if skinned[frame] then return end
@@ -42,6 +43,9 @@ local function skinPiece(frame)
         S:HandleCheckBox(frame)
     elseif kind == "Slider" then
         S:HandleSliderFrame(frame)
+    elseif kind == "StatusBar" then
+        local c = E.media.rgbvaluecolor
+        S:HandleStatusBar(frame, { c.r, c.g, c.b })
     elseif kind == "Button" and piece.Left and piece.Right then
         S:HandleButton(frame)
     elseif piece.title and piece.items and piece.key then

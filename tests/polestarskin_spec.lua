@@ -412,6 +412,10 @@ describe("PolestarAutoRoute", function()
         assert.are.equal("HandleButton", ar.cardButton.handled)
         assert.are.equal("HandleSliderFrame", ar.slider.handled)
         assert.are.equal("HandleScrollBar", ar.scrollBar.handled)
+        -- The progress bar while the route is worked out: in ElvUI's value colour.
+        assert.are.equal("HandleStatusBar", ar.bar.handled)
+        local c = client.E.media.rgbvaluecolor
+        assert.are.same({ c.r, c.g, c.b }, ar.bar.handledArg)
         -- The scroll bar's arrows, the rows and the content are not the panel's buttons or cards.
         assert.is_nil(ar.scrollUp.handled)
         assert.is_nil(ar.row.template)

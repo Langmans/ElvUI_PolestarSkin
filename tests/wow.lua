@@ -290,9 +290,10 @@ function NewClient(opts)
         self.callbacks[#self.callbacks + 1] = { addon = addonName, fn = fn }
     end
     -- Skins.lua's handlers: each marks the frame with what handled it, and counts.
-    for _, handler in ipairs({ "HandleButton", "HandleCheckBox", "HandleSliderFrame", "HandleScrollBar" }) do
-        S[handler] = function(_, frame)
-            frame.handled = handler
+    local handlers = { "HandleButton", "HandleCheckBox", "HandleSliderFrame", "HandleScrollBar", "HandleStatusBar" }
+    for _, handler in ipairs(handlers) do
+        S[handler] = function(_, frame, arg)
+            frame.handled, frame.handledArg = handler, arg
             frame.handledTimes = (frame.handledTimes or 0) + 1
         end
     end
@@ -459,6 +460,7 @@ function NewClient(opts)
         ar.check = Frame("CheckButton", ar.card)
         ar.cardButton = panelButton(ar.card)
         ar.slider = Frame("Slider", ar.card, "PolestarAutoRouteFarmSlider")
+        ar.bar = Frame("StatusBar", ar.card)
         ar.row = Frame("Frame", ar.card)
         client.ar = ar
     end
