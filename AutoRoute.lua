@@ -106,6 +106,7 @@ local function hookFold(JP)
     local fold = findFold(JP.frame:GetChildren())
     if not fold then return end
     foldFound = true
+    ns.Log("autoroute", "fold icon")
     hooksecurefunc(fold, "SetTexture", foldFile)
     foldFile(fold, fold:GetTextureFileID())
 end
@@ -114,8 +115,10 @@ end
 function AutoRoute.Skin()
     if not ns.db().autoRoute then return end
     local button = _G.PolestarAutoRouteButton --[[@as Frame?]]
+    ns.Log("autoroute", "button", not button and "not found" or nil)
     if button then S:HandleButton(button) end
     local panel = _G.PolestarAutoRouteOptions --[[@as Frame?]]
+    ns.Log("autoroute", "options panel", not panel and "not found" or nil)
     if panel then panel:HookScript("OnShow", skinPanel) end
     -- The block is built at login, under the Journey panel, which refreshes whenever it changes.
     local polestar = _G.Polestar

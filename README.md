@@ -60,6 +60,9 @@ nothing of Polestar's is hooked or changed:
   repaints at once. The installer counts as run once it is finished or skipped, or when ElvUI is
   Polestar's skin already; it is kept per character in ElvUI's private settings.
 
+With _DebugLog installed, `Debug.lua` logs what the plugin registers and skins in a tab of its own
+under `/dl`.
+
 ## Development
 
 `lua tests/check.lua` runs StyLua, WoW Lua LS, the busted specs and the coverage check (100%).

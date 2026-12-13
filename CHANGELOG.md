@@ -13,3 +13,4 @@
   Polestar at once, without a reload.
 - ElvUI's skins on PolestarAutoRoute's own frames: its Recalculate route button, the fold icon of
   its block and its options panel, behind a switch.
+- With _DebugLog installed, a tab under `/dl` with what the plugin registers and skins.

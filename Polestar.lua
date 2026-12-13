@@ -193,7 +193,11 @@ end
 ---error, so it shows in the error frame or BugSack.
 function Skin.Register()
     local Theme = Polestar.Theme
-    if (Theme.API_VERSION or 0) < API then return end
+    local version = Theme.API_VERSION or 0
+    if version < API then
+        ns.Log("skin", tostring(version), "Polestar's Skin API is too old")
+        return
+    end
     local ok, message = Theme.RegisterSkin(Skin.ID, {
         api = API,
         name = L.SKIN_NAME,
@@ -205,7 +209,12 @@ function Skin.Register()
         paint = paint,
         resolve = resolve,
     })
-    if not ok then geterrorhandler()(NAME .. ": Polestar refused the skin: " .. tostring(message)) end
+    if ok then
+        ns.Log("skin", "registered with Polestar, Skin API " .. version)
+    else
+        ns.Log("skin", tostring(message), "refused")
+        geterrorhandler()(NAME .. ": Polestar refused the skin: " .. tostring(message))
+    end
     Skin.registered = ok
 end
 

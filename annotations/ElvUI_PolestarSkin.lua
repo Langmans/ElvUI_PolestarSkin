@@ -167,6 +167,13 @@ WindTools = nil
 ---@field Finish fun()
 ---@field Queue fun(again: boolean?)
 
+---_DebugLog's global (a window of log tabs); nil when it is not loaded.
+---@class DebugLogApi
+---@field DebugLog fun(tab: string, format: string, ...: string) adds a line to the tab, made on first use
+
+---@type DebugLogApi?
+DLAPI = nil
+
 ---The addon's private namespace, shared by its files.
 ---@class ElvUIPolestarSkinNamespace
 ---@field NAME string
@@ -178,3 +185,4 @@ WindTools = nil
 ---@field Polestar ElvUIPolestarSkinPolestar
 ---@field Install ElvUIPolestarSkinInstall
 ---@field AutoRoute {Skin: fun()} AutoRoute.lua
+---@field Log fun(category: string, text: string, problem: string?)
