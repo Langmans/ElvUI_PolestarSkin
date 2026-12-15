@@ -2,6 +2,10 @@
 
 An ElvUI plugin that adds an **ElvUI** skin to **Polestar**, for WoW: Forever.
 
+> [!NOTE]
+> **Inspiration:** I use Polestar in an ElvUI interface and wanted it to look like the rest of it,
+> as my skins for RestedXP and Zygor do.
+
 - **Polestar's own skin list**: the skin shows up next to Polestar's own (Vellum, Hairline, ...).
   Pick "ElvUI" there; switching back to another skin takes it all off again.
 - **ElvUI's look**: Polestar's windows and the panels inside them on ElvUI's transparent backdrop,
