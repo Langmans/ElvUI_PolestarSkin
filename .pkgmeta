@@ -1,5 +1,12 @@
 package-as: ElvUI_PolestarSkin
 
+# Fetched at package time and never committed. tests/libs.lua reads this block and fetches the same tags
+# into Libs/ for the tests, so tests and release always run the same library.
+externals:
+  Libs/LibElvLook-1.0:
+    url: https://github.com/Langmans/LibElvLook-1.0.git
+    tag: 1
+
 ignore:
   - annotations
   - coverage

@@ -8,6 +8,8 @@
 local NAME, ns = ... ---@type string, ElvUIPolestarSkinNamespace
 local E = ElvUI[1]
 local L = LibStub("AceLocale-3.0"):GetLocale(NAME)
+-- Eltruism's or WindTools' shadow round the windows, as the player has it on there.
+local look = LibStub("LibElvLook-1.0") --[[@as LibElvLook]]
 
 local Skin = {}
 ns.Polestar = Skin
@@ -103,7 +105,7 @@ local function painter(kind, template)
         local backdrop = backdropOf(frame, kit)
         -- A bare frame (Polestar's transparent guide window) shows no backdrop or shadow.
         if frame.psBare then
-            ns.Shadow.Update(backdrop, false)
+            look:SetShadow(backdrop, false)
             backdrop:Hide()
             return
         end
@@ -113,7 +115,8 @@ local function painter(kind, template)
         backdrop:SetTemplate(template)
         border(backdrop, lit(frame))
         backdrop:Show()
-        ns.Shadow.Update(backdrop, window)
+        -- A real false: nil would count as wanted.
+        look:SetShadow(backdrop, window and ns.db().shadow)
         if lightOnHover[kind] and not hovered[frame] then
             hovered[frame] = true
             frame:HookScript("OnEnter", onEnter)

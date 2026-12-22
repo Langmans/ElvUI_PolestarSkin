@@ -114,6 +114,12 @@ ElvUI = nil
 ---@type PolestarGlobal
 Polestar = nil
 
+---LibElvLook-1.0 (Libs\), the part the plugin uses. Its own annotations stay out of the LS: they type
+---ElvUI as possibly nil, which it never is here (RequiredDeps).
+---@class LibElvLook
+---@field HasShadowAddon fun(self: LibElvLook): boolean Eltruism or WindTools loaded, its shadows on or not
+---@field SetShadow fun(self: LibElvLook, frame: Frame, wanted: boolean?): boolean shows or hides the shadow; false: none
+
 ---Eltruism's addon object: ShadowColor colours a shadow CreateShadow made.
 ---@class EltruismAddon
 ---@field ShadowColor fun(self: EltruismAddon, shadow: Frame?)
@@ -145,13 +151,6 @@ WindTools = nil
 ---@field tabStyle string one of ns.tabStyles: how the selected tab is marked
 ---@field autoRoute boolean ElvUI's look on PolestarAutoRoute's own frames
 
----Shadow.lua.
----@class ElvUIPolestarSkinShadow
----@field variants {eltruism: string, windtools: string}
----@field AddonLoaded fun(): boolean
----@field Variant fun(): string?
----@field Update fun(frame: table, wanted: boolean)
-
 ---Polestar.lua.
 ---@class ElvUIPolestarSkinPolestar
 ---@field ID string the skin's id in Polestar
@@ -181,7 +180,6 @@ DLAPI = nil
 ---@field db fun(): ElvUIPolestarSkinSettings
 ---@field Update fun()
 ---@field InsertOptions fun()
----@field Shadow ElvUIPolestarSkinShadow
 ---@field Polestar ElvUIPolestarSkinPolestar
 ---@field Install ElvUIPolestarSkinInstall
 ---@field AutoRoute {Skin: fun()} AutoRoute.lua

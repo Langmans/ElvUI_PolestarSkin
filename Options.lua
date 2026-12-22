@@ -21,7 +21,7 @@ end
 ---The shadow switch does something only with Eltruism or WindTools loaded.
 ---@return boolean
 local function noShadow()
-    return not ns.Shadow.AddonLoaded()
+    return not LibStub("LibElvLook-1.0"):HasShadowAddon()
 end
 
 ---The buttons need Polestar to have taken the skin.

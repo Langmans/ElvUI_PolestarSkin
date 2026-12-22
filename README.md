@@ -63,6 +63,8 @@ nothing of Polestar's is hooked or changed:
   Polestar's `ui.skin` setting through `Polestar.Set`, as Polestar's own look cards do, so Polestar
   repaints at once. The installer counts as run once it is finished or skipped, or when ElvUI is
   Polestar's skin already; it is kept per character in ElvUI's private settings.
+- The shadows come from [LibElvLook-1.0](https://github.com/Langmans/LibElvLook-1.0), which
+  reads Eltruism's and WindTools' shadow options and makes the shadow the way that addon does.
 
 With _DebugLog installed, `Debug.lua` logs what the plugin registers and skins in a tab of its own
 under `/dl`.
@@ -70,6 +72,8 @@ under `/dl`.
 ## Development
 
 `lua tests/check.lua` runs StyLua, WoW Lua LS, the busted specs and the coverage check (100%).
+It first fetches `Libs/` from the `.pkgmeta` externals, at the tag a release uses;
+`lua tests/check.lua libs` does only that, for instance in the game folder's worktree.
 `tests/setup-lua.ps1` sets up Lua 5.1 and the test rocks in `.lua\`. `InGame/Tests.lua` holds
 WoWUnit tests that check, in the game, what the specs' test client assumes about ElvUI, Polestar,
 Eltruism and WindTools; it is only in development builds.

@@ -239,9 +239,18 @@ function NewClient(opts)
             end,
         },
     }
-    function LibStub(libName)
-        return assert(libs[libName], "no library " .. libName)
-    end
+    -- Embedded libraries (LibElvLook-1.0) register themselves the way they do in game.
+    LibStub = setmetatable({
+        NewLibrary = function(_, major)
+            if libs[major] then return nil end
+            libs[major] = {}
+            return libs[major]
+        end,
+    }, {
+        __call = function(_, libName)
+            return assert(libs[libName], "no library " .. libName)
+        end,
+    })
 
     -- ElvUI: the engine, its profile defaults (P), private defaults (V) and media.
     local E = { frames = {}, Libs = { ACH = ACH, LSM = LSM } }
